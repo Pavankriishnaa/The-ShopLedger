@@ -29,6 +29,13 @@ app.get('/orders/:id/invoice', function (req, res) {
   res.send(invoice.render(o));
 });
 
+app.get('/orders/:id/invoice.svg', function (req, res) {
+  var db = store.read();
+  var o = orders.get(db, req.params.id);
+  if (!o) return res.status(404).send('Order not found');
+  res.type('image/svg+xml; charset=utf-8').send(invoice.renderSvg(o));
+});
+
 // app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
 
 if (require.main === module) {

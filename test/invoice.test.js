@@ -102,3 +102,30 @@ test('historical invoices use the saved discount after a coupon is disabled', fu
   assert.deepEqual(lineGst(printed), [[5, 104.5]]);
   assert.equal(printed.tax, 104.5);
 });
+
+test('renderSvg and render output an SVG invoice graphic instead of selectable text', function () {
+  var order = {
+    id: 1002,
+    date: '05/01/2022',
+    customer: 'A & B <Retail>',
+    paymentMode: 'upi',
+    status: 'completed',
+    coupon: 'SAVE10',
+    subtotal: 700,
+    discount: 70,
+    tax: 44.1,
+    total: 674.1,
+    items: fixtures[1002].items
+  };
+  var svg = invoice.renderSvg(order);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.ok(svg.includes('INV-1002'));
+  assert.ok(svg.includes('A &amp; B &lt;Retail&gt;'));
+  assert.ok(svg.includes('₹674.10'));
+  assert.ok(!svg.includes('Accountant Reconciliation Notice'));
+
+  var html = invoice.render(order);
+  assert.ok(html.includes('<img class="invoice-svg" src="data:image/svg+xml;charset=utf-8,'));
+  assert.ok(html.includes('download="INV-1002.svg"'));
+  assert.ok(html.includes('window.print()'));
+});
